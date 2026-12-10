@@ -9,7 +9,7 @@ Dies ist die öffentliche Portfolio-Version eines WebGIS-Prototyps aus einem Tea
 Starte für die Entwicklung `npm run dev` oder nutze die folgenden Befehle für die Vorschau des Produktions-Builds. Öffne die lokale Adresse aus dem Terminal. Das Dashboard braucht keine Mock-API; nur für die Online-Grundkarte ist eine Internetverbindung nötig.
 
 ```bash
-npm ci
+npm ci --include=dev
 npm run build
 npm run preview
 ```
@@ -17,8 +17,9 @@ npm run preview
 ## Prüfen, ob die Beispieldaten geladen wurden
 
 - Erwartet werden **44 Ereignispunkte, 4 Brückenobjekte und 48 Beispiel-Flugrouteneinträge**. Straßen, Brücken und Ereignisse lassen sich als Kartenebenen ein- und ausblenden. Flugrouten werden gezählt, aber nicht als 48 Linien gezeichnet.
+- Die Texte in den Brücken-Pop-ups dienen als Beispiele. Einige Beschreibungen sind doppelt und sollten nicht als Sachquelle zitiert werden.
 - Die Kennzahl zum Auslandsbetrag zeigt **8920.1 $10k**. Sie summiert 48 Zielortwerte und rundet auf eine Nachkommastelle (Summe vor dem Runden: 8920,09). Berichtszeitraum, finanzielle Quelle und Bedeutung außerhalb der Demo sind nicht verifiziert. Das angezeigte Jahr stammt aus der Browseruhr; die Ereignisdatei enthält keine Zeitstempel.
-- Steht auf der Karte `0.0 $10k`, prüfe zuerst **Data notice**. Kann die Zielortdatei nicht geladen werden, nutzt das Dashboard eine leere Sammlung und zeigt ebenfalls null an. Fehlende Online-Kacheln und fehlende lokale Daten sind unterschiedliche Probleme.
+- Wenn die Kennzahl `0.0 $10k` anzeigt, suche unter **Data notice** nach `Destinations failed to load`. Der Hinweis zur Darstellungsgrenze für Straßen bestätigt nicht, dass die Zielortdaten geladen wurden. Prüfe bei Bedarf die `fly_end`-Anfrage und ihre Antwort im Netzwerk-Tab des Browsers. Prüfe Kartenkacheln und lokale Daten getrennt.
 
 ## Architektur und Technik
 

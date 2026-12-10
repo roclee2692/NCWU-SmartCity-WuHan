@@ -9,7 +9,7 @@ This is the public portfolio edition of a team WebGIS training prototype for Wuh
 Use `npm run dev` for development, or follow the commands below to preview the production build. Open the local URL shown in the terminal. The dashboard does not require the mock API; fetching basemap tiles requires an internet connection.
 
 ```bash
-npm ci
+npm ci --include=dev
 npm run build
 npm run preview
 ```
@@ -17,8 +17,9 @@ npm run preview
 ## Check that the sample data loaded
 
 - Expect **44 event points, 4 bridge features and 48 example flight-route records**. Roads, bridges and events are toggleable map layers. Routes are counted, not drawn as 48 paths.
+- Bridge popup text is illustrative. Some descriptions are duplicated and should not be cited as bridge facts.
 - The outbound card shows **8920.1 $10k**, the sum of 48 destination values rounded to one decimal (8920.09 before rounding). No reporting period, financial source or real-world interpretation was verified. The toolbar year comes from the browser clock; the event file contains no event timestamps.
-- If the card shows `0.0 $10k`, check **Data notice**. An unavailable destination file falls back to empty data and also displays zero. A failed online basemap is separate from a failed local data request.
+- If the card shows `0.0 $10k`, look for `Destinations failed to load` in **Data notice**. The road-limit notice does not confirm that destination data loaded. If needed, check the `fly_end` request and response in your browser’s Network panel. Check basemap tiles and local data separately.
 
 ## Architecture and stack
 
