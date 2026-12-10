@@ -1,144 +1,56 @@
-# NCWU SmartCity Wuhan | 华水智慧武汉可视化平台
+# 华水智慧武汉 GIS 可视化
 
-A public portfolio edition of a Wuhan smart-city GIS visualization prototype built with Vue 3, Vite, Leaflet, OpenStreetMap, GeoJSON, AntV G2/G2Plot, Turf, Three.js, and a JSON Server mock API.
+**简体中文** · [English](README_EN.md) · [Deutsch](README_DE.md)
 
-本仓库是“智慧武汉”GIS 可视化项目的公开展示版，基于 Vue 3、Vite、Leaflet、OpenStreetMap、GeoJSON、AntV G2/G2Plot、Turf、Three.js 与 JSON Server mock API 构建，用于展示城市运行数据、交通事件、桥梁资产、航线流向与三维场景素材的整合思路。
+这是武汉智慧城市 WebGIS 团队实训原型的公开作品集版本，不是实时城市监控服务。公开版把地图入口改成了 **Vue 3 + Vite + Leaflet + OpenStreetMap**，用随仓库提供的 GeoJSON 展示道路、桥梁、事件点和航线模拟指标，无需 Mapbox 密钥。
 
-> Note: heavy local exports and private tokens are intentionally excluded from Git. See [Data Policy](#data-policy--数据说明).
->
-> 说明：大型本地数据快照和私有 token 已从 Git 提交范围中排除，详见 [Data Policy](#data-policy--数据说明)。
+## 快速开始
 
-## Highlights | 项目亮点
+安装依赖后，用 `npm run dev` 启动开发环境，或按下方命令预览生产构建。终端会显示本地地址。公开页面不需要启动模拟 API；加载在线底图则需要联网。
 
-- GIS-oriented city dashboard: local Wuhan GeoJSON datasets are organized around roads, bridge lines, traffic/events, flight paths, and destinations.
-- Open-source map runtime: Leaflet + OpenStreetMap replaces the expired private Mapbox token for the public demo.
-- Layered visualization architecture: map base layer, city feature layers, business event overlays, chart widgets, and 3D model assets are separated conceptually.
-- Mock-first workflow: JSON Server serves local datasets as API-like resources, making front-end development independent from a production backend.
-- Portfolio-ready cleanup: dependency folders, environment secrets, database snapshots, and oversized GeoJSON files are ignored for a clean public repository.
+```bash
+npm ci --include=dev
+npm run build
+npm run preview
+```
 
-- 面向 GIS 的城市运行看板：围绕武汉道路、桥梁、事件点、航线与目的地等 GeoJSON 数据组织页面展示。
-- 开源地图运行时：公开演示版使用 Leaflet + OpenStreetMap 替代已失效的私有 Mapbox token。
-- 分层可视化架构：底图、城市要素图层、业务事件叠加层、图表组件与 3D 模型资产在设计上相互解耦。
-- Mock 优先的开发模式：使用 JSON Server 将本地数据模拟为接口资源，前端可在后端未完成时独立联调。
-- 公开仓库整理：排除依赖目录、环境密钥、数据库快照和超大 GeoJSON，适合作为项目经历展示。
+## 怎么确认示例加载成功
 
-## Tech Stack | 技术栈
+- 看板应显示 **44 个事件点、4 个桥梁要素、48 条示例航线记录**。地图可切换道路、桥梁和事件三层；航线记录用于计数，不会画成 48 条路线。
+- 桥梁弹窗文字为示例，部分描述重复，不宜作为桥梁资料引用。
+- 「出境金额」卡显示 **8920.1 $10k**，是 48 个目的地记录的字段求和后保留一位小数（原始和 8920.09）。没有核实统计期间、财务出处或金额的现实含义，不能当作官方数据。页面年份来自浏览器时钟，事件文件并未记录事件时间。
+- 若显示 `0.0 $10k`，在 **Data notice** 查找 `Destinations failed to load`。只有道路显示上限提示，不能说明目的地数据已加载；必要时在浏览器网络面板检查 `fly_end` 请求及返回数据。底图和本地数据的加载状态应分开检查。
 
-| Layer | English | 中文 |
-| --- | --- | --- |
-| Frontend | Vue 3 + Vite | Vue 3 单页应用与 Vite 构建 |
-| UI | Element Plus | 后台/中台式 UI 组件 |
-| Map & GIS | Leaflet, OpenStreetMap, GeoJSON, Turf.js | 开源底图、地理图层渲染、空间分析 |
-| Charts | AntV G2 / G2Plot | 数据图表与运行指标展示 |
-| 3D Assets | Three.js / GLTF / OBJ | 公交、建筑/街区模型等三维资产 |
-| Mock API | JSON Server + Mock.js | 本地接口模拟与数据装配 |
-| Data | GeoJSON | 武汉城市要素与业务事件数据 |
+## 架构与技术栈
 
-## Architecture | 系统架构
+| 部分 | 公开版实际使用情况 |
+| --- | --- |
+| 页面与指标 | Vue 3 + Vite；[App.vue](src/App.vue) 计算并渲染指标 |
+| 地图 | Leaflet 渲染本地 GeoJSON，OpenStreetMap 提供在线栅格底图 |
+| 数据 | 页面在运行时直接加载 [5 个 GeoJSON 文件](GIS_DATA/)；不经过 JSON Server |
+| 可选模拟接口 | [mock.js](mock.js) 用 JSON Server / Mock.js 提供本地样例接口；需要时另开终端运行 `npm run mock`（端口 8080） |
+| 保留素材 | Element Plus、AntV、Turf 等仍列于 [依赖清单](package.json)，仓库也保留 [3D 素材](src/assets/models/)；不等于公开看板启用了这些库或提供 3D 场景 |
 
 ```mermaid
 flowchart LR
-  User[User / 用户] --> UI[Vue Dashboard / 可视化驾驶舱]
-  UI --> Widgets[Chart Widgets / 指标组件]
-  UI --> Map[Map Scene / 地图场景]
-  Map --> Base[OpenStreetMap Tiles / 开源地图底图]
-  Map --> Leaflet[Leaflet GeoJSON Layers / GIS 图层]
-  Map --> Three[Three.js Assets / 3D 资产]
-  Widgets --> API[JSON Server Mock API / 模拟接口]
-  Leaflet --> API
-  API --> Data[GeoJSON Datasets / 本地地理数据]
-  Data --> Roads[Roads / 道路]
-  Data --> Bridges[Bridges / 桥梁]
-  Data --> Events[Events / 事件]
-  Data --> Flights[Flight Paths / 航线]
+  Dashboard["看板"] --> Data["本地 GeoJSON"]
+  Dashboard --> Map["Leaflet 图层"]
+  Map --> Tiles["在线 OSM 瓦片"]
+  Mock["可选模拟接口"] -.-> Data
 ```
 
-### Frontend Layer | 前端层
+## 数据与地图说明
 
-The application is organized as a Vue/Vite dashboard. The public edition includes an interactive Leaflet map that loads local GeoJSON at runtime and presents core city-operation metrics, road layers, bridge lines, event markers, and route summaries.
+- 道路文件约 **12 MB（未压缩）**，独立请求并完整读取，地图只绘制文件中的前 **900** 个道路要素。这是渲染上限，不是抽样分析；卡片可显示完整要素数。
+- 事件使用随仓库提供的样例和占位标识。原始位置和数据出处未核实，不把示例描述为经证明已匿名化的真实记录，也不要用于规划、财务或运营决策。
+- 本地密钥、数据库快照和大型建筑文件不纳入本仓库，见 [.gitignore](.gitignore) 和 [环境示例](.env.example)。当前没有发现仓库级许可证文件；公开可见不等于允许再发布所有数据和素材。
+- 公开展示版沿用 OpenStreetMap 署名，不承诺免费瓦片服务可用性。对外部署前按 [OSMF 瓦片使用政策](https://operations.osmfoundation.org/policies/tiles/) 核对标准瓦片地址、可见署名和请求来源（Referer）；本说明不代表当前实现已完成合规验证。
 
-项目以 Vue/Vite 作为前端承载层。公开展示版提供 Leaflet 交互地图，运行时加载本地 GeoJSON，展示城市运行指标、道路图层、桥梁线、事件点和航线摘要。
+## 目录与项目贡献
 
-### GIS Visualization Layer | GIS 可视化层
+- [GIS_DATA/](GIS_DATA/)：看板与模拟接口的示例文件。
+- [src/App.vue](src/App.vue)、[src/main.js](src/main.js)、[src/styles.css](src/styles.css)：页面、启动入口与样式。
+- [mock.js](mock.js)、[vite.config.js](vite.config.js)：可选模拟接口与构建配置。
+- [公开版改造提交](https://github.com/roclee2692/NCWU-SmartCity-WuHan/commit/69e39e38668c9f6a8239b056bd0f4dff23079345) 可核对 Leaflet/OSM 替换原 Mapbox 地图入口和本地数据接入。原型是团队实训项目，不据此推断原始分工。
 
-The original design separates base maps from business layers. The public demo now uses OpenStreetMap tiles and Leaflet GeoJSON layers so it runs without private API tokens, while Turf and Three.js-compatible assets leave room for spatial analysis and 3D city scenes.
-
-原设计将底图与业务图层分离。公开演示版现在使用 OpenStreetMap 瓦片与 Leaflet GeoJSON 图层，不依赖私有 API token；Turf 与 Three.js 兼容资产仍为后续空间分析和三维城市场景预留能力。
-
-### Data & Mock Layer | 数据与模拟接口层
-
-`mock.js` exposes local GeoJSON through JSON Server. This keeps data access close to real API usage while allowing the team to iterate without a deployed backend service.
-
-`mock.js` 使用 JSON Server 暴露本地 GeoJSON 数据，使前端按接口方式开发，同时不依赖已部署后端服务。
-
-## Project Structure | 目录结构
-
-```text
-.
-├── GIS_DATA/                 # Public GeoJSON samples / 可提交的 GeoJSON 示例数据
-├── src/
-│   ├── App.vue               # Portfolio dashboard entry / 展示页入口
-│   ├── main.js               # Vue bootstrap / Vue 启动入口
-│   ├── styles.css            # Dashboard styles / 页面样式
-│   └── assets/               # Icons, images, map themes, 3D models / 图标、图片、地图主题、三维模型
-├── mock.js                   # JSON Server mock API / 本地模拟接口
-├── vite.config.js            # Vite config / 构建配置
-├── .env.example              # Environment example / 环境变量示例
-└── README.md
-```
-
-## Getting Started | 快速开始
-
-```bash
-npm install
-npm run dev
-```
-
-Run the mock API in another terminal when API-style data access is needed:
-
-如需模拟接口，可在另一个终端运行：
-
-```bash
-npm run mock
-```
-
-Build for production:
-
-生产构建：
-
-```bash
-npm run build
-```
-
-## Map Runtime | 地图运行时
-
-The public demo uses OpenStreetMap raster tiles through Leaflet, so no Mapbox token is required. Large road GeoJSON is loaded as a separate runtime asset instead of being bundled into the main JavaScript file.
-
-公开演示版通过 Leaflet 使用 OpenStreetMap 栅格瓦片，不再需要 Mapbox token。较大的道路 GeoJSON 会作为运行时资源单独加载，不会塞进主 JavaScript 包。
-
-## Data Policy | 数据说明
-
-The following files are intentionally ignored:
-
-以下文件已被刻意排除在 Git 提交范围外：
-
-- `node_modules/`: install dependencies locally with `npm install`.
-- `.env`, `.env.*`: may contain legacy private map tokens or other local secrets.
-- `db-*.json`: large JSON Server/database snapshots, about 256 MB each in the local archive.
-- `GIS_DATA/Wuhan_Buildings.json`: large building GeoJSON, about 100 MB locally. Keep it outside Git or use Git LFS/releases if public distribution is required.
-
-Small GeoJSON samples such as bridge, anonymized event, flight, destination, and road datasets are kept so the demo and mock service remain meaningful.
-
-仓库保留桥梁、已脱敏事件、航线、目的地、道路等较小示例数据，保证展示页与 mock 服务仍然有真实数据语义。
-
-## Design Review | 架构评价
-
-The team made a solid choice for a smart-city visualization prototype: Vue + Vite keeps the UI lightweight, the original AntV L7/Mapbox direction was suitable for GIS-heavy rendering, and the public Leaflet/OpenStreetMap version is easier to run without private credentials. Turf leaves room for spatial analysis, and JSON Server lowers the integration cost while the backend is still evolving.
-
-从架构上看，这套设计很适合作为智慧城市可视化原型：Vue + Vite 保持前端轻量，原来的 AntV L7/Mapbox 方向适合 GIS 图层渲染，公开版改成 Leaflet/OpenStreetMap 后更容易无密钥运行。Turf 给空间分析预留能力，JSON Server 则降低了后端尚未稳定时的联调成本。
-
-The main improvement for a production-grade version would be to split large geospatial assets into tiled/vector services, add typed API contracts, and move event processing into a real backend pipeline. For a student/team project, the original direction is practical and technically credible.
-
-如果走向生产级版本，主要改进方向是把大型地理数据拆成瓦片/矢量服务，补充类型化接口契约，并把事件处理迁移到真实后端流水线。作为团队课程/项目经历，这个方向是扎实且有技术含量的。
-
-
+如果进一步做成生产服务，可以先把体量最大的道路数据拆成分瓦片或按需加载，再补类型化 API 契约和真实事件管道。当前版本的目标是本地展示。
